@@ -2,7 +2,6 @@
 package ST0853_Algoritmi_e_strutture_dati.es6_heap_sort;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.ListIterator;
 
@@ -90,7 +89,7 @@ public class MaxHeap<E extends Comparable<E>> {
       if (el == null)
          throw new NullPointerException("el nullo");
       heap.add(el);   //posizione l'elemento in fondo all'heap
-      heapify(heap.size() - 1);
+      heapifyUp(heap.size() - 1);
    }
 
    /*
@@ -145,9 +144,9 @@ public class MaxHeap<E extends Comparable<E>> {
    /**
     * Verifica / ricostruisce la struttura Max-Heap
     *
-    * @param elementIdx indice dell'elemento padre da cui partire
     */
-   private void maxHeapify(int elementIdx) {
+   private void heapifyDown() {
+      int elementIdx = 0;
       while (elementIdx < heap.size()) {
          int leftIdx = leftIndex(elementIdx);
          int rightIdx = rightIndex(elementIdx);
@@ -178,7 +177,7 @@ public class MaxHeap<E extends Comparable<E>> {
       if (heap.isEmpty())
          return retElement;
       heap.set(0, tempElement);
-      maxHeapify(0);
+      heapifyDown();
       return retElement;
    }
 
@@ -186,7 +185,7 @@ public class MaxHeap<E extends Comparable<E>> {
  * Ricostituisce uno heap a partire dal nodo in posizione i assumendo che i
  * suoi sottoalberi sinistro e destro (se esistono) siano heap.
  */
-private void heapify(int i) {
+private void heapifyUp(int i) {
    int fatherIdx = parentIndex(i);
    while (i > 0 && heap.get(fatherIdx).compareTo(heap.get(i)) < 0) {
       heapSwap(fatherIdx, i);
