@@ -3,8 +3,6 @@ package ST0853_Algoritmi_e_strutture_dati.es5;
 
 import java.util.*;
 
-// TODO importare eventuali classi o interfacce che servono
-
 /**
  * Rappresenta un’aula identificata univocamente dal nome, con dotazioni e prenotazioni.
  * <p>Le dotazioni sono conservate in un {@link java.util.Set}: non ammettono

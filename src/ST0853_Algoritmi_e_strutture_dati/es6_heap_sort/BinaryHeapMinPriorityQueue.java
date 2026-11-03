@@ -184,6 +184,7 @@ public class BinaryHeapMinPriorityQueue {
       PriorityQueueElement tempElement = heap.removeLast();
       if (heap.isEmpty())
          return retElement;
+      tempElement.setHandle(0);
       heap.set(0, tempElement);
       heapifyDown();
       return retElement;

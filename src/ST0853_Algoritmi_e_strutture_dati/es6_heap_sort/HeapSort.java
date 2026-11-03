@@ -6,8 +6,6 @@ package ST0853_Algoritmi_e_strutture_dati.es6_heap_sort;
 
 import java.util.List;
 
-// TODO completare import 
-
 /**
  * HeapSort in-place su una List con accesso indicizzato e set.
  * La parte iniziale e' un max-heap di dimensione heapSize; la parte finale
@@ -48,7 +46,7 @@ public class HeapSort<E extends Comparable<E>> implements SortingAlgorithm<E> {
     * @param l list to hepify
     * @param elementIdx indice dell'ultimo elemento da considerare
     */
-   private void heapify(List<E> l, int elementIdx) {
+   private void heapifyUp(List<E> l, int elementIdx) {
       while (elementIdx > 0) {
          int parentIdx = (elementIdx - 1) / 2;
          if (l.get(parentIdx).compareTo(l.get(elementIdx)) < 0)
@@ -65,16 +63,16 @@ public class HeapSort<E extends Comparable<E>> implements SortingAlgorithm<E> {
       if (l.isEmpty())
          return new SortingAlgorithmResult<>(l, 0);
       // Costruzione del max-heap
-      heapify(l, l.size() -1);
+      heapifyUp(l, l.size() -1);
       // Ordinamento
       int elementIdx = l.size() - 1;
       while (elementIdx > 0) {
          heapSwap(l, 0, elementIdx);
-         heapify(l, --elementIdx);
+         heapifyUp(l, --elementIdx);
       }
       return new SortingAlgorithmResult<>(l, l.size());
 
-      // TODO: costruire prima il max-heap bottom-up in O(n), applicando
+      // Costruire prima il max-heap bottom-up in O(n), applicando
       // heapify dall'ultimo nodo interno fino alla radice; poi eseguire
       // l'ordinamento in O(n log n). La costruzione bottom-up è lineare
       // perché la maggior parte dei nodi è vicina alle foglie.
