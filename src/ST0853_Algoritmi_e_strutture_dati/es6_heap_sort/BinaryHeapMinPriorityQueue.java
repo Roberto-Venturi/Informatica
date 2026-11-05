@@ -211,20 +211,17 @@ public class BinaryHeapMinPriorityQueue {
     *                                  della priorità corrente dell'elemento
     */
    public void decreasePriority(PriorityQueueElement element, double newPriority) {
-      boolean found = false;
-      for (int i = 0; i < heap.size(); i++) {
-         PriorityQueueElement heapElement = heap.get(i);
-         if (heapElement.getHandle() == element.getHandle()) {
-            if (newPriority >= heapElement.getPriority())
-               throw new IllegalArgumentException();
-            heapElement.setPriority(newPriority);
-            heapifyUp(i);
-            found = true;
-            break;
-         }
-      }
-      if (!found)
+      if (element == null)
+         throw new IllegalArgumentException();
+      if (element.getHandle() < 0 || element.getHandle() >= heap.size())
          throw new NoSuchElementException();
+      PriorityQueueElement heapElement = heap.get(element.getHandle());
+      if (heapElement.getPriority() != element.getPriority())
+         throw new NoSuchElementException();
+      if (heapElement.getPriority() <= newPriority)
+         throw new IllegalArgumentException();
+      heapElement.setPriority(newPriority);
+      heapifyUp(heapElement.getHandle());
    }
 
    /**
