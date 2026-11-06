@@ -111,7 +111,7 @@ public class BinaryHeapMinPriorityQueue {
       while (i > 0 && heap.get(fatherIdx).getPriority() > heap.get(i).getPriority()) {
          heapSwap(fatherIdx, i);
          i = fatherIdx;
-         fatherIdx = (i - 1) / 2;
+         fatherIdx = parentIdx(i);
       }
    }
 

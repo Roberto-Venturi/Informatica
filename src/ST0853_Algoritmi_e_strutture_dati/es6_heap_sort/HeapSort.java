@@ -20,6 +20,8 @@ import java.util.List;
  */
 public class HeapSort<E extends Comparable<E>> implements SortingAlgorithm<E> {
 
+   int compareCount;
+
    /**
     * Crea un algoritmo HeapSort privo di stato relativo alle sequenze da ordinare.
     * Ogni invocazione di {@link #sort(List)} opera sulla lista ricevuta.
@@ -49,6 +51,7 @@ public class HeapSort<E extends Comparable<E>> implements SortingAlgorithm<E> {
    private void heapifyUp(List<E> l, int elementIdx) {
       while (elementIdx > 0) {
          int parentIdx = (elementIdx - 1) / 2;
+         compareCount ++;
          if (l.get(parentIdx).compareTo(l.get(elementIdx)) < 0)
             heapSwap(l, parentIdx, elementIdx);
          elementIdx--;
@@ -63,6 +66,7 @@ public class HeapSort<E extends Comparable<E>> implements SortingAlgorithm<E> {
       if (l.isEmpty())
          return new SortingAlgorithmResult<>(l, 0);
       // Costruzione del max-heap
+      compareCount = 0;
       heapifyUp(l, l.size() -1);
       // Ordinamento
       int elementIdx = l.size() - 1;
@@ -70,7 +74,7 @@ public class HeapSort<E extends Comparable<E>> implements SortingAlgorithm<E> {
          heapSwap(l, 0, elementIdx);
          heapifyUp(l, --elementIdx);
       }
-      return new SortingAlgorithmResult<>(l, l.size());
+      return new SortingAlgorithmResult<>(l, compareCount);
 
       // Costruire prima il max-heap bottom-up in O(n), applicando
       // heapify dall'ultimo nodo interno fino alla radice; poi eseguire
