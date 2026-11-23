@@ -157,7 +157,7 @@ public interface ADTConsList<E> {
          return this;
       // caso ricorsivo
       if (this.first().equals(element)) {
-         return this.removeFirst(element).cons(newElement);
+         return this.rest().cons(newElement);
       } else
          return this.rest().updateFirst(element, newElement).cons(this.first());
    }

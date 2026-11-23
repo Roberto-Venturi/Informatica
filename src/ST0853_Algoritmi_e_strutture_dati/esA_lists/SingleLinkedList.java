@@ -117,7 +117,7 @@ public class SingleLinkedList<E> implements List<E> {
 
       @Override
       public E next() {
-         verificaModifiche();
+         //verificaModifiche();
          if (!hasNext())
             throw new NoSuchElementException();
          E retItem = prossimo.item;
@@ -229,12 +229,7 @@ public class SingleLinkedList<E> implements List<E> {
          this.head = this.tail;
          return true;
       }
-      if (this.head == this.tail) { //lista con 1 solo nodo
-         this.tail = newNode;
-         this.head.next = this.tail;
-         return true;
-      }
-      // Lista con più di un nodo
+      // Lista con uno o più nodi
       this.tail.next = newNode;
       this.tail = newNode;
       return true;
@@ -338,38 +333,31 @@ public class SingleLinkedList<E> implements List<E> {
          throw new NullPointerException();
       if (index < 0 || index > this.size)
          throw new IndexOutOfBoundsException();
-      numeroModifiche++;
       if (index == 0) {
          Node<E> newNode = new Node<E>(element, this.head);
          this.head = newNode;
          if (this.tail == null)
             this.tail = newNode;
-         this.size++;
-         return;
-      }
-      if (this.size == 1)  {
+      } else if (this.size == 1) {
          //&& index==1 unico elemento in lista
          Node<E> newNode = new Node<E>(element, null);
          this.tail = newNode;
          this.head.next = newNode;
-         this.size++;
-         return;
-      }
-      if (index == this.size ) { //last node
+      } else if (index == this.size) { //last node
          Node<E> newNode = new Node<E>(element, null);
          this.tail.next = newNode;
          this.tail = newNode;
-         this.size++;
-         return;
+      } else {
+         Node<E> prevNode = this.head;
+         while (index > 1) {
+            prevNode = prevNode.next;
+            index--;
+         }
+         Node<E> newNode = new Node<E>(element, prevNode.next);
+         prevNode.next = newNode;
       }
-      Node<E> prevNode = this.head;
-      while (index > 1) {
-         prevNode = prevNode.next;
-         index--;
-      }
-      Node<E> newNode = new Node<E>(element, prevNode.next);
-      prevNode.next = newNode;
       this.size++;
+      numeroModifiche++;
    }
 
    /**
@@ -399,7 +387,8 @@ public class SingleLinkedList<E> implements List<E> {
       }
       Node<E> returnNode = prevNode.next;
       prevNode.next = returnNode.next;
-      this.tail = prevNode;
+      if (prevNode.next == null)
+         this.tail = prevNode;
       return returnNode.item;
    }
 
@@ -612,32 +601,60 @@ public class SingleLinkedList<E> implements List<E> {
       return result.toString();
    }
 
-/*   static void main(String[] args) {   //Per verifica interna
+   static void main(String[] args) {   //Per verifica interna
       SingleLinkedList<Integer> intList = new SingleLinkedList<>();
       intList.add(10);
-      System.out.println("add(10)    :" +intList);
+      System.out.println("add(10)    :" + intList);
       intList.add(0, 6);
-      System.out.println("add(0, 6)  :" +intList);
+      System.out.println("add(0, 6)  :" + intList);
       intList.remove(0);
-      System.out.println("remove(0)  :" +intList);
-      intList.add(1,15);
-      System.out.println("add(1, 15) :" +intList);
+      System.out.println("remove(0)  :" + intList);
+      intList.add(1, 15);
+      System.out.println("add(1, 15) :" + intList);
       intList.add(20);
-      System.out.println("add(20)    :" +intList);
+      System.out.println("add(20)    :" + intList);
       intList.remove(1);
-      System.out.println("remove(1)  :" +intList);
+      System.out.println("remove(1)  :" + intList);
       intList.set(0, 11);
-      System.out.println("set(0, 11) :" +intList);
-      intList.add(0,9);
-      System.out.println("add(0, 9)  :" +intList);
+      System.out.println("set(0, 11) :" + intList);
+      intList.add(0, 9);
+      System.out.println("add(0, 9)  :" + intList);
       intList.set(1, 15);
-      System.out.println("set(1, 15) :" +intList);
+      System.out.println("set(1, 15) :" + intList);
       intList.remove(2);
-      System.out.println("remove(2)  :" +intList);
+      System.out.println("remove(2)  :" + intList);
       intList.add(40);
-      System.out.println("add(40)    :" +intList);
+      System.out.println("add(40)    :" + intList);
       intList.set(2, 45);
-      System.out.println("set(2, 45) :" +intList);
-   }*/
+      System.out.println("set(2, 45) :" + intList);
+      System.out.println("========================================");
+      SingleLinkedList<Integer> intList2 = new SingleLinkedList<>();
+      intList2.add(0);
+      intList2.add(0, 10);
+      intList2.remove(0);
+      System.out.println("add(0), add(0,10), remove(0) :" + intList2);
+      intList2.add(1, 1);
+      intList2.add(4);
+      intList2.remove(1);
+      System.out.println("add(1, 1), add(4), remove(1) :" + intList2);
+      intList2.set(0, 14);
+      System.out.println("set(0, 14) :" + intList2);
+      intList2.add(0, 0);
+      intList2.set(1, 4);
+      System.out.println("add(0, 0), set(1, 4) :" + intList2);
+      intList2.remove(2);
+      intList2.add(4);
+      System.out.println("remove(2), add(4) :" + intList2);
+      intList2.set(1, 1);
+      System.out.println("set(1, 1) :" + intList2);
+      intList2.remove(1);
+      System.out.println("remove(1) :" + intList2);
+      intList2.add(10);
+      System.out.println("add(10) :" + intList2);
+      intList2.add(3,20);
+      System.out.println("add(3, 20) :" + intList2);
+      intList2.add(40);
+      System.out.println("add(40) :" + intList2);
+   }
 
 }
