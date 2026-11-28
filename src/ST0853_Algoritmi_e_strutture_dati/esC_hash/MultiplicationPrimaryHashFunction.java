@@ -1,0 +1,27 @@
+//package it.unicam.cs.asdl.eshash;
+package ST0853_Algoritmi_e_strutture_dati.esC_hash;
+
+
+/**
+ * Implementa una funzione di hash primaria con il metodo della moltiplicazione.
+ * 
+ * @author Luca Tesei
+ *
+ */
+public class MultiplicationPrimaryHashFunction implements PrimaryHashFunction {
+
+    /** Crea una funzione hash senza stato. */
+    public MultiplicationPrimaryHashFunction() { }
+
+    /* (non-Javadoc)
+     * @see it.unicam.cs.asdl.eshash.PrimaryHashFunction#hash(int, int)
+     */
+    @Override
+    public int hash(int key, int m) {
+        double phi = (Math.sqrt(5) - 1) / 2;
+        double v = key * phi;
+        double v1 = m * (v - Math.floor(v));
+        return (int) v1;
+    }
+
+}
