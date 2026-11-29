@@ -21,6 +21,8 @@ import java.util.Set;
  * <p><strong>Obiettivo didattico:</strong> contratti Java Set, collisioni,
  * chaining, resize, complessità media attesa e iterazione su array di liste.</p>
  *
+ * @author Roberto Venturi
+ *
  * @param <E> tipo degli elementi conservati nell’insieme
  */
 public class CollisionListResizableHashTable<E> implements Set<E> {
@@ -220,7 +222,8 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
          return false;
       Node<E> newNode = new Node(e, null);
       prevNode.next = newNode;
-      modCount++; //no size++ no new entry in table
+      size++;
+      modCount++;
       return true;
    }
 
@@ -271,14 +274,16 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
       if (node == null)
          return false;
       if (node.item.equals((E) o)) {
-         if (node.next == null)
-            size--;
          table[bktNum] = node.next;
+         size--;
+         modCount++;
          return true;
       }
       while (node.next != null) {
          if (node.next.item.equals((E) o)) {
             node.next = node.next.next;
+            size--;
+            modCount++;
             return true;
          }
          node = node.next;
@@ -419,7 +424,7 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
          currentTableIdx = -1;
          nextNode = null;
          this.numeroModificheAtteso = modCount;
-         this.next();
+         this.hasNext();   //to go to first node
       }
 
       private void modTest() {
@@ -431,24 +436,26 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
       public boolean hasNext() {
          // TO DO: completare rispettando il contratto Set e gli invarianti.
          modTest();
-         return nextNode != null;
+         while (nextNode == null) {
+            currentTableIdx++;
+            if (currentTableIdx >= table.length)
+               return false;
+            nextNode = (Node) table[currentTableIdx];
+         }
+         return true;
       }
 
       @Override
       public E next() {
          // TODO: completare rispettando il contratto Set e gli invarianti.
          modTest();
-         Node<E> retNode = nextNode;
-         if (nextNode != null) { //iteratore già utilizzato: nodo qualsiasi
+         E retItem = null;
+         if (nextNode != null) {
+            retItem = nextNode.item;
             nextNode = nextNode.next;
+            hasNext();
          }
-         while (nextNode == null) {
-            currentTableIdx++;
-            if (currentTableIdx >= table.length)
-               return null;
-            nextNode = (Node) table[currentTableIdx];
-         }
-         return (retNode != null ? retNode.item : null);
+         return (retItem != null ? retItem : null);
       }
 
    }
@@ -472,7 +479,7 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
    }
 
    // ===== TEST ROUTINES ===== //
-
+   //
    public void tablePrint(String msg) {
       System.out.print(msg + ": ");
       for (int i = 0; i < this.table.length; i++) {
@@ -515,5 +522,6 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
       test.remove("SEI");
       test.tablePrint("       -6");
    }
+   //
 
 }

@@ -19,186 +19,277 @@ package ST0853_Algoritmi_e_strutture_dati.esC_hash;
  * La cancellazione è gestita mediante una sentinella interna che rappresenta
  * una cella cancellata.
  * </p>
+ * @author Roberto Venturi
  */
 public class MyDoubleHashTable {
 
-    // sentinella
-    private static final Object DELETED = new Object();
-    // tabella hash
-    private final Object[] table;
-    // funzione hash primaria
-    private final PrimaryHashFunction h1;
-    // funzione hash usata per calcolare il passo nell'indirizzamento aperto
-    private final SecondaryHashFunction h2;
-    // numero di elementi correnti nella tabella
-    private int size;
+   // sentinella
+   private static final Object DELETED = new Object();
+   // tabella hash
+   private final Object[] table;
+   // funzione hash primaria
+   private final PrimaryHashFunction h1;
+   // funzione hash usata per calcolare il passo nell'indirizzamento aperto
+   private final SecondaryHashFunction h2;
+   // numero di elementi correnti nella tabella
+   private int size;
 
-    /**
-     * Crea una nuova tabella hash con capacità fissa. Per una dimensione
-     * composta il passo viene corretto affinché sia coprimo con la capacità.
-     *
-     * @param initialSize la dimensione iniziale della tabella
-     * @throws IllegalArgumentException se {@code initialSize <= 0}
-     */
-    public MyDoubleHashTable(int initialSize) {
-        if (initialSize <= 0)
-            throw new IllegalArgumentException("Initial size must be positive");
+   /**
+    * Crea una nuova tabella hash con capacità fissa. Per una dimensione
+    * composta il passo viene corretto affinché sia coprimo con la capacità.
+    *
+    * @param initialSize la dimensione iniziale della tabella
+    * @throws IllegalArgumentException se {@code initialSize <= 0}
+    */
+   public MyDoubleHashTable(int initialSize) {
+      if (initialSize <= 0)
+         throw new IllegalArgumentException("Initial size must be positive");
 
-        this.table = new Object[initialSize];
-        this.h1 = new PrimaryHashFunction();
-        this.h2 = new SecondaryHashFunction();
-        this.size = 0;
-    }
+      this.table = new Object[initialSize];
+      this.h1 = new PrimaryHashFunction();
+      this.h2 = new SecondaryHashFunction();
+      this.size = 0;
+   }
 
-    /**
-     * Restituisce il numero di elementi attualmente presenti nella tabella.
-     *
-     * @return il numero di elementi presenti
-     */
-    public int size() {
-        return size;
-    }
+   /**
+    * Restituisce il numero di elementi attualmente presenti nella tabella.
+    *
+    * @return il numero di elementi presenti
+    */
+   public int size() {
+      return size;
+   }
 
-    /**
-     * Restituisce la capacità della tabella.
-     *
-     * @return la lunghezza dell'array interno
-     */
-    public int capacity() {
-        return table.length;
-    }
+   /**
+    * Restituisce la capacità della tabella.
+    *
+    * @return la lunghezza dell'array interno
+    */
+   public int capacity() {
+      return table.length;
+   }
 
-    /**
-     * Verifica se un elemento è presente nella tabella.
-     *
-     * @param element l'elemento da cercare
-     * @return {@code true} se l'elemento è presente, {@code false} altrimenti
-     * @throws NullPointerException se {@code element} è {@code null}
-     */
-    public boolean contains(Object element) {
-        // TODO O1: scansione per cercare una chiave.
-        // Una cella DELETED non interrompe la ricerca; null sì.
-        throw new UnsupportedOperationException("TODO: contains");
-    }
+   /**
+    * Verifica se un elemento è presente nella tabella.
+    *
+    * @param element l'elemento da cercare
+    * @return {@code true} se l'elemento è presente, {@code false} altrimenti
+    * @throws NullPointerException se {@code element} è {@code null}
+    */
+   public boolean contains(Object element) {
+      // TO DO O1: scansione per cercare una chiave.
+      // Una cella DELETED non interrompe la ricerca; null sì.
+      if (element == null)
+         throw new NullPointerException("Element cannot be null");
+      int tableIdx = h1.hash(element.hashCode(), table.length);
+      int step = validStep(element.hashCode(), table.length);
+      for (int tests = table.length; tests > 0; tests--) {
+         if (table[tableIdx] == null)
+            return false;
+         if (table[tableIdx].equals(element))
+            return true;
+         tableIdx = h1.hash(tableIdx + step, table.length);
+      }
+      return false;
+   }
 
-    /**
-     * Inserisce un elemento nella tabella.
-     * <p>
-     * Se l'elemento è già presente secondo {@link Object#equals(Object)},
-     * l'inserimento non viene effettuato.
-     * </p>
-     *
-     * @param element l'elemento da inserire
-     * @return {@code true} se l'elemento è stato inserito, {@code false}
-     *         se era già presente
-     * @throws NullPointerException se {@code element} è {@code null}
-     * @throws FullHashTableException se la tabella è piena
-     */
-    public boolean insert(Object element) {
-        // TODO O2: inserimento con scansione completa, controllo duplicati
-        // e riuso della PRIMA cella DELETED incontrata.
-        // Non inserire subito in DELETED: il duplicato potrebbe trovarsi dopo.
-        throw new UnsupportedOperationException("TODO: insert");
-    }
+   /**
+    * Inserisce un elemento nella tabella.
+    * <p>
+    * Se l'elemento è già presente secondo {@link Object#equals(Object)},
+    * l'inserimento non viene effettuato.
+    * </p>
+    *
+    * @param element l'elemento da inserire
+    * @return {@code true} se l'elemento è stato inserito, {@code false}
+    * se era già presente
+    * @throws NullPointerException   se {@code element} è {@code null}
+    * @throws FullHashTableException se la tabella è piena
+    */
+   public boolean insert(Object element) {
+      // TO DO O2: inserimento con scansione completa, controllo duplicati
+      // e riuso della PRIMA cella DELETED incontrata.
+      // Non inserire subito in DELETED: il duplicato potrebbe trovarsi dopo.
+      if (element == null)
+         throw new NullPointerException("Element cannot be null");
+      if (contains(element))
+         return false;
+      if (size == table.length)
+         throw new FullHashTableException();
+      int tableIdx = h1.hash(element.hashCode(), table.length);
+      int step = validStep(element.hashCode(), table.length);
+      for (int tests = table.length; tests > 0; tests--) {
+         if (table[tableIdx] == null || table[tableIdx] == DELETED) {
+            table[tableIdx] = element;
+            size++;
+            return true;
+         }
+         tableIdx = h1.hash(tableIdx + step, table.length);
+      }
+      return true;
+   }
 
-    /**
-     * Cancella un elemento dalla tabella, se presente.
-     *
-     * @param element l'elemento da cancellare
-     * @return {@code true} se l'elemento è stato cancellato, {@code false}
-     *         se non era presente
-     * @throws NullPointerException se {@code element} è {@code null}
-     */
-    public boolean delete(Object element) {
-        // TODO O3: cancellazione logica mediante la sentinella DELETED.
-        // Non usare null: interromperesti la ricerca di altre chiavi.
-        throw new UnsupportedOperationException("TODO: delete");
-    }
+   /**
+    * Cancella un elemento dalla tabella, se presente.
+    *
+    * @param element l'elemento da cancellare
+    * @return {@code true} se l'elemento è stato cancellato, {@code false}
+    * se non era presente
+    * @throws NullPointerException se {@code element} è {@code null}
+    */
+   public boolean delete(Object element) {
+      // TO DO O3: cancellazione logica mediante la sentinella DELETED.
+      // Non usare null: interromperesti la ricerca di altre chiavi.
+      if (element == null)
+         throw new NullPointerException("Element cannot be null");
+      int tableIdx = h1.hash(element.hashCode(), table.length);
+      int step = validStep(element.hashCode(), table.length);
+      for (int tests = table.length; tests > 0; tests--) {
+         if (table[tableIdx] == null) {
+            return false;
+         }  //else
+         if (table[tableIdx].equals(element)) {
+            table[tableIdx] = DELETED;
+            size--;
+            return true;
+         }
+         tableIdx = h1.hash(tableIdx + step, table.length);
+      }
+      return false;
+   }
 
-    // TODO è possibile aggiungere metodi privati per fini di implementazione
+   // TO DO è possibile aggiungere metodi privati per fini di implementazione
 
-    // ATTENZIONE: Non modificare il codice qui sotto
+   // ATTENZIONE: Non modificare il codice qui sotto
 
-    /**
-     * Calcola il passo della scansione e garantisce che sia coprimo con la
-     * capacità {@code m}. La sequenza degli indici è
-     * {@code (h1(k) + i * step) mod m}, con {@code 0 <= i < m}.
-     *
-     * <p>Il passo candidato è {@code 1 + floorMod(k, m-1)} per {@code m > 1}.
-     * Non sempre però è coprimo con una capacità composta. Per esempio,
-     * con {@code m = 10} e {@code k = 1}:</p>
-     * <ul>
-     *   <li>{@code h1(1) = 1} e passo candidato {@code 2};</li>
-     *   <li>la scansione {@code 1, 3, 5, 7, 9, 1, ...} raggiunge soltanto
-     *       cinque posizioni, perché {@code MCD(2, 10) = 2};</li>
-     *   <li>il primo passo successivo coprimo è {@code 3} e la scansione
-     *       diventa {@code 1, 4, 7, 0, 3, 6, 9, 2, 5, 8},
-     *       raggiungendo tutte le dieci celle.</li>
-     * </ul>
-     * <p>In generale la scansione visita {@code m / MCD(step,m)} celle
-     * distinte. Il metodo cerca quindi un passo coprimo con {@code m}.
-     * Per {@code m == 1} restituisce {@code 1}.</p>
-     *
-     * <p><strong>Metodo già implementato:</strong> non fa parte dei TODO.
-     * È richiamato dalle operazioni di ricerca, inserimento e cancellazione.</p>
-     *
-     * @param key codice hash dell'elemento (può essere negativo)
-     * @param m capacità della tabella, strettamente positiva
-     * @return passo positivo che permette una scansione completa
-     */
-    private int validStep(int key, int m) {
-        if (m == 1) return 1;
-        int step = h2.hash(key, m);
-        while (gcd(step, m) != 1) step = step % (m - 1) + 1;
-        return step;
-    }
+   /**
+    * Calcola il passo della scansione e garantisce che sia coprimo con la
+    * capacità {@code m}. La sequenza degli indici è
+    * {@code (h1(k) + i * step) mod m}, con {@code 0 <= i < m}.
+    *
+    * <p>Il passo candidato è {@code 1 + floorMod(k, m-1)} per {@code m > 1}.
+    * Non sempre però è coprimo con una capacità composta. Per esempio,
+    * con {@code m = 10} e {@code k = 1}:</p>
+    * <ul>
+    *   <li>{@code h1(1) = 1} e passo candidato {@code 2};</li>
+    *   <li>la scansione {@code 1, 3, 5, 7, 9, 1, ...} raggiunge soltanto
+    *       cinque posizioni, perché {@code MCD(2, 10) = 2};</li>
+    *   <li>il primo passo successivo coprimo è {@code 3} e la scansione
+    *       diventa {@code 1, 4, 7, 0, 3, 6, 9, 2, 5, 8},
+    *       raggiungendo tutte le dieci celle.</li>
+    * </ul>
+    * <p>In generale la scansione visita {@code m / MCD(step,m)} celle
+    * distinte. Il metodo cerca quindi un passo coprimo con {@code m}.
+    * Per {@code m == 1} restituisce {@code 1}.</p>
+    *
+    * <p><strong>Metodo già implementato:</strong> non fa parte dei TO DO.
+    * È richiamato dalle operazioni di ricerca, inserimento e cancellazione.</p>
+    *
+    * @param key codice hash dell'elemento (può essere negativo)
+    * @param m   capacità della tabella, strettamente positiva
+    * @return passo positivo che permette una scansione completa
+    */
+   private int validStep(int key, int m) {
+      if (m == 1) return 1;
+      int step = h2.hash(key, m);
+      while (gcd(step, m) != 1)
+         step = step % (m - 1) + 1;
+      return step;
+   }
 
-    private static int gcd(int a, int b) {
-        while (b != 0) { int r = a % b; a = b; b = r; }
-        return a;
-    }
+   private static int gcd(int a, int b) {
+      while (b != 0) {
+         int r = a % b;
+         a = b;
+         b = r;
+      }
+      return a;
+   }
 
-    /**
-     * Funzione hash primaria classica:
-     *
-     * <pre>
-     * h1(k) = k mod m
-     * </pre>
-     */
-    private static class PrimaryHashFunction {
+   /**
+    * Funzione hash primaria classica:
+    *
+    * <pre>
+    * h1(k) = k mod m
+    * </pre>
+    */
+   private static class PrimaryHashFunction {
 
-        /**
-         * Calcola la posizione iniziale per una chiave.
-         *
-         * @param key la chiave
-         * @param m la dimensione della tabella
-         * @return un valore tra {@code 0} e {@code m - 1}
-         */
-        public int hash(int key, int m) {
-            return Math.floorMod(key, m);
-        }
-    }
+      /**
+       * Calcola la posizione iniziale per una chiave.
+       *
+       * @param key la chiave
+       * @param m   la dimensione della tabella
+       * @return un valore tra {@code 0} e {@code m - 1}
+       */
+      public int hash(int key, int m) {
+         return Math.floorMod(key, m);
+      }
+   }
 
-    /**
-     * Funzione hash secondaria classica:
-     *
-     * <pre>
-     * h2(k) = 1 + (k mod (m - 1))
-     * </pre>
-     */
-    private static class SecondaryHashFunction {
+   /**
+    * Funzione hash secondaria classica:
+    *
+    * <pre>
+    * h2(k) = 1 + (k mod (m - 1))
+    * </pre>
+    */
+   private static class SecondaryHashFunction {
 
-        /**
-         * Calcola il passo della sequenza di scansione.
-         *
-         * @param key la chiave
-         * @param m la dimensione della tabella
-         * @return un valore tra {@code 1} e {@code m - 1}
-         */
-        public int hash(int key, int m) {
-            if (m == 1)
-                return 1;
-            return 1 + Math.floorMod(key, m - 1);
-        }
-    }
+      /**
+       * Calcola il passo della sequenza di scansione.
+       *
+       * @param key la chiave
+       * @param m   la dimensione della tabella
+       * @return un valore tra {@code 1} e {@code m - 1}
+       */
+      public int hash(int key, int m) {
+         if (m == 1)
+            return 1;
+         return 1 + Math.floorMod(key, m - 1);
+      }
+   }
+
+   // ===== TEST ROUTINES ===== //
+
+   public void tablePrint(String msg) {
+      System.out.print(msg + ": ");
+      for (int i = 0; i < this.table.length; i++) {
+         if (table[i] == null)
+            System.out.print("null, ");
+         else if (table[i] == DELETED)
+            System.out.print("dele, ");
+         else
+            System.out.print(table[i] + ", ");
+      }
+      System.out.println();
+   }
+
+   static void main(String[] args) {
+      MyDoubleHashTable test = new MyDoubleHashTable(10);
+      test.insert("UNO");
+      test.insert("DUE");
+      test.insert("TRE");
+      test.insert("QUATTRO");
+      test.insert("CINQUE");
+      test.insert("SEI");
+      test.insert("SETTE");
+      test.insert("OTTO");
+      test.insert("NOVE");
+      test.insert("DIECI");
+      test.tablePrint("Da 1 a 10");
+      test.delete("DIECI");
+      test.tablePrint("      -10");
+      test.delete("UNO");
+      test.tablePrint("       -1");
+      test.delete("SEI");
+      test.tablePrint("       -6");
+      test.insert("UNO");
+      test.tablePrint("       +1");
+      test.insert("SEI");
+      test.tablePrint("       +6");
+      test.insert("DIECI");
+      test.tablePrint("      +10");
+   }
+
 }
