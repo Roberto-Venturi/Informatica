@@ -21,9 +21,8 @@ import java.util.Set;
  * <p><strong>Obiettivo didattico:</strong> contratti Java Set, collisioni,
  * chaining, resize, complessità media attesa e iterazione su array di liste.</p>
  *
- * @author Roberto Venturi
- *
  * @param <E> tipo degli elementi conservati nell’insieme
+ * @author Roberto Venturi
  */
 public class CollisionListResizableHashTable<E> implements Set<E> {
 
@@ -203,27 +202,19 @@ public class CollisionListResizableHashTable<E> implements Set<E> {
       // this.getCurrentThreshold()
       if (e == null)
          throw new NullPointerException();
-      int bktNum = phf.hash(e.hashCode(), getCurrentCapacity());
-      Node<E> prevNode = (Node) table[bktNum];
-      if (prevNode == null) { //lista vuota
-         table[bktNum] = new Node<E>(e, null);
-         size++;
-         modCount++;
-         if (size > getCurrentThreshold())
-            resize();
-         return true;
-      } else while (prevNode.next != null) {
-         if (prevNode.item.equals(e))
-            return false;
-         prevNode = prevNode.next;
-      }
-      //prevNode.next == null AND prevNode != null
-      if (prevNode.item.equals(e))
+      if (contains(e))
          return false;
-      Node<E> newNode = new Node(e, null);
-      prevNode.next = newNode;
       size++;
       modCount++;
+      int bktNum = phf.hash(e.hashCode(), getCurrentCapacity());
+      Node<E> node = (Node) table[bktNum];
+      if (node != null) { //lista vuota
+         table[bktNum] = new Node(e, node);
+      } else {
+         table[bktNum] = new Node<E>(e, null);
+         if (size > getCurrentThreshold())
+            resize();
+      }
       return true;
    }
 
