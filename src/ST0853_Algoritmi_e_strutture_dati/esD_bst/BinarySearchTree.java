@@ -1,11 +1,6 @@
 //package it.unicam.cs.asdl.esbst;
 package ST0853_Algoritmi_e_strutture_dati.esD_bst;
 
-import ST0853_Algoritmi_e_strutture_dati.esC_hash.CollisionListResizableHashTable;
-import ST0853_Algoritmi_e_strutture_dati.esC_hash.DivisionPrimaryHashFunction;
-import ST0853_Algoritmi_e_strutture_dati.esC_hash.MultiplicationPrimaryHashFunction;
-import ST0853_Algoritmi_e_strutture_dati.esC_hash.PrimaryHashFunction;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -419,9 +414,10 @@ public class BinarySearchTree<E extends Comparable<E>> {
        */
       protected boolean insert(E key) {
          // TO DO implementare: seguire la ricorrenza e le invarianti nella Javadoc.
-         if (key.compareTo(label) == 0)
+         int comp = key.compareTo(label);
+         if (comp == 0)
             return false;
-         if (key.compareTo(label) < 0) {
+         if (comp < 0) {
             if (left != null)
                return left.insert(key);
             //insert to this left
@@ -504,8 +500,6 @@ public class BinarySearchTree<E extends Comparable<E>> {
             while (node.parent != null && node.parent.right == node) {
                node = node.parent;
             }
-            if (node == root)
-               return null;
             return node.parent;
          }
       }
@@ -529,8 +523,6 @@ public class BinarySearchTree<E extends Comparable<E>> {
             while (node.parent != null && node.parent.left == node) {
                node = node.parent;
             }
-            if (node == root)
-               return null;
             return node.parent;
          }
       }
