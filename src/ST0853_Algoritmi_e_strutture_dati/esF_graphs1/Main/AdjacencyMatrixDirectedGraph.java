@@ -147,7 +147,7 @@ public class AdjacencyMatrixDirectedGraph<L> extends Graph<L> {
       // I metodi ancora incompleti possono far fallire i test di questa parte.
       if (label == null) throw new NullPointerException("Label null");
       for (GraphNode<L> node : nodes) {
-         if (node.equals(label))
+         if (node.getLabel().equals(label))
             return node;
       }
       return null;

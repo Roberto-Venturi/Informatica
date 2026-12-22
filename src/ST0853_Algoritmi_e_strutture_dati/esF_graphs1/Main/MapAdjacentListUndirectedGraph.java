@@ -109,7 +109,7 @@ public class MapAdjacentListUndirectedGraph<L> extends Graph<L> {
       if (node == null)
          throw new NullPointerException();
       this.adjacentLists.put(node, new HashSet<>());
-      return false;
+      return true;
    }
 
    @Override
