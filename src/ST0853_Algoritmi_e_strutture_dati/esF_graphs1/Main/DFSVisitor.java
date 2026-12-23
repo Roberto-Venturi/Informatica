@@ -2,6 +2,8 @@
 package ST0853_Algoritmi_e_strutture_dati.esF_graphs1.Main;
 
 
+import java.util.Set;
+
 /**
  * Visita in profondità (DFS, Depth-First Search) di un {@link Graph}.
  *
@@ -24,6 +26,9 @@ package ST0853_Algoritmi_e_strutture_dati.esF_graphs1.Main;
  * @param <L> tipo delle etichette dei nodi
  */
 public class DFSVisitor<L> {
+
+   //mettendo DEBUGMODE=false non vengono compilate le righe di debug in quanto dead code
+   private static final boolean DEBUGMODE = true;
 
    /**
     * Costruisce un visitatore senza stato di visita iniziale.
@@ -54,6 +59,25 @@ public class DFSVisitor<L> {
       // TODO DFS 1: inizializzare tutti i nodi, azzerare time e
       // richiamare recDFS per ogni radice ancora bianca della foresta.
       // La DFS esplora tutte le componenti, non soltanto quella di un nodo.
+      if (g == null)
+         throw new NullPointerException("Graph is null");
+      time = 0;
+      if (DEBUGMODE)
+         System.out.print("Start visit of Graph [");
+      for (GraphNode<L> node : g.getNodes()) {
+         if (DEBUGMODE)
+            System.out.print(node.getLabel() + ", ");
+         node.setColor(GraphNode.COLOR_WHITE);
+         node.setExitingTime(0);
+         node.setPrevious(null);
+      }
+      if (DEBUGMODE)
+         System.out.println("]");
+      for (GraphNode<L> node : g.getNodes()) {
+         if (node.getColor() == GraphNode.COLOR_WHITE)
+            recDFS(g, node);
+      }
+
    }
 
    /**
@@ -76,8 +100,23 @@ public class DFSVisitor<L> {
    protected void recDFS(Graph<L> g, GraphNode<L> u) {
       // TODO DFS 2: ricorsione in profondità.
       // 1. Scoperta di u: grigio, time++, enteringTime.
+      time++;
+      u.setColor(GraphNode.COLOR_GREY);
+      u.setEnteringTime(time);
       // 2. Per ogni adiacente bianco: precedente = u; visita ricorsiva.
+      Set<GraphNode<L>> nearNodes = g.getAdjacentNodesOf(u);
+      for (GraphNode<L> nearNode : nearNodes) {
+         nearNode = g.getNodeOf(nearNode.getLabel()); //il nodo del grafo con la stessa label
+         if (nearNode.getColor() == GraphNode.COLOR_WHITE) {
+            nearNode.setPrevious(u);
+            recDFS(g, nearNode);
+         }
+      }
       // 3. Completamento di u: nero, time++, exitingTime e visitNode(u).
+      time++;
+      u.setColor(GraphNode.COLOR_BLACK);
+      u.setExitingTime(time);
+      visitNode(u);
       // Attenzione ai cappi, ai cicli e alle istanze equivalenti di GraphNode.
    }
 
@@ -91,5 +130,7 @@ public class DFSVisitor<L> {
     */
    public void visitNode(GraphNode<L> node) {
       // Hook intenzionalmente vuoto: il comportamento si personalizza tramite override.
+      if (DEBUGMODE)
+         System.out.println("Visiting node " + node.getLabel());
    }
 }

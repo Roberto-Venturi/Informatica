@@ -250,7 +250,7 @@ public class AdjacencyMatrixDirectedGraph<L> extends Graph<L> {
       testEdge(edge);
       List<GraphEdge<L>> gel = matrix.get(getNodeIndexOf(edge.getNode1().getLabel()));
       for (int i = 0; i < gel.size(); i++)
-         if (gel.get(i).equals(edge)) {
+         if (gel.get(i)!=null && gel.get(i).equals(edge)) {
             gel.remove(i);
             this.edges--;
             return true;

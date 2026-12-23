@@ -73,8 +73,7 @@ public class BFSVisitor<L> {
       // 2. Inizializzare colori, distanze intere e predecessori di tutti i nodi.
       if (DEBUGMODE)
          System.out.print("Start visit of Graph [");
-      Set<GraphNode<L>> gnSet = g.getNodes();
-      for (GraphNode<L> node : gnSet) {
+      for (GraphNode<L> node : g.getNodes()) {
          if (DEBUGMODE)
             System.out.print(node.getLabel() + ", ");
          node.setColor(GraphNode.COLOR_WHITE);
